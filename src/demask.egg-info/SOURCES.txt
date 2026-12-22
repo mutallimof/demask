@@ -1,8 +1,0 @@
-pyproject.toml
-src/demask/__init__.py
-src/demask.egg-info/PKG-INFO
-src/demask.egg-info/SOURCES.txt
-src/demask.egg-info/dependency_links.txt
-src/demask.egg-info/requires.txt
-src/demask.egg-info/top_level.txt
-tests/tests_mask.py

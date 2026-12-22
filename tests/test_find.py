@@ -1,7 +1,5 @@
 import dataclasses
-
 import pytest
-
 from demask import Finding, find
 
 
