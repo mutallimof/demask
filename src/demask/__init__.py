@@ -1,12 +1,27 @@
+from demask.contacts import find_emails, find_phones, find_postcodes
 from demask.finding import Finding
 from demask.iban import find_ibans, is_valid_iban
 from demask.kvnr import find_kvnrs, is_valid_kvnr
-from demask.steuer_id import find_steuer_ids, is_valid_steuer_id
 from demask.rvnr import find_rvnrs, is_valid_rvnr
+from demask.steuer_id import find_steuer_ids, is_valid_steuer_id
+
+# the finders with a check digit come first: when two findings overlap, these win
+FINDERS = [find_ibans, find_steuer_ids, find_kvnrs, find_rvnrs, find_emails, find_postcodes, find_phones]
+
+
+def remove_overlaps(findings: list[Finding]) -> list[Finding]:
+    kept = []
+    for f in findings:
+        if all(f.end <= k.start or f.start >= k.end for k in kept):
+            kept.append(f)
+    return kept
+
 
 def find(text: str) -> list[Finding]:
-    findings = find_ibans(text) + find_steuer_ids(text) + find_kvnrs(text) + find_rvnrs(text)
-    return sorted(findings, key=lambda f: f.start)
+    findings = []
+    for finder in FINDERS:
+        findings = findings + finder(text)
+    return sorted(remove_overlaps(findings), key=lambda f: f.start)
 
 
 def mask(text: str) -> str:
