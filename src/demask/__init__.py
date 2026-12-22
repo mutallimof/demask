@@ -28,4 +28,8 @@ def find(text: str) -> list[Finding]:
 
 
 def mask(text: str) -> str:
-    return text
+    result = text
+    # replace from the end of the text backwards, so the positions of earlier findings stay correct
+    for f in reversed(find(text)):
+        result = result[:f.start] + "[" + f.kind + "]" + result[f.end:]
+    return result
