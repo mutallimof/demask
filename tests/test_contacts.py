@@ -21,9 +21,8 @@ def test_finds_email():
 
 
 def test_finds_postcode_with_city():
-    [f] = find("Musterstraße 1, 97070 Würzburg")
-    assert f.kind == "POSTCODE_CITY" and f.text == "97070 Würzburg"
-
+    found = {f.kind: f.text for f in find("Musterstraße 1, 97070 Würzburg")}
+    assert found["POSTCODE_CITY"] == "97070 Würzburg"
 
 def test_finds_city_with_am():
     [f] = find("60311 Frankfurt am Main")

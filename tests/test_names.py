@@ -1,0 +1,38 @@
+from demask import find
+
+
+def texts(text, kind):
+    return [f.text for f in find(text) if f.kind == kind]
+
+
+def test_name_after_herr():
+    assert texts("Sehr geehrter Herr Schneider,", "NAME") == ["Schneider"]
+
+
+def test_first_and_last_name_after_frau():
+    assert texts("Frau Anna Becker wohnt hier.", "NAME") == ["Anna Becker"]
+
+
+def test_title_is_not_part_of_the_name():
+    assert texts("Herrn Dr. Weber", "NAME") == ["Weber"]
+
+
+def test_double_surname():
+    assert texts("Frau Müller-Lüdenscheidt", "NAME") == ["Müller-Lüdenscheidt"]
+
+
+def test_sie_after_name_is_not_a_surname():
+    assert texts("Herr Schmidt Sie haben", "NAME") == ["Schmidt"]
+
+
+def test_street_with_house_number():
+    assert texts("Musterstraße 12a, 97070 Würzburg", "STREET") == ["Musterstraße 12a"]
+
+
+def test_short_form_str():
+    assert texts("Hauptstr. 5", "STREET") == ["Hauptstr. 5"]
+
+
+def test_two_word_street_is_missed_known_limit():
+    # "Am Hof 3" has no street word; this test documents a known gap
+    assert texts("Am Hof 3", "STREET") == []
