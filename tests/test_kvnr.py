@@ -1,6 +1,5 @@
 from demask import find, is_valid_kvnr
 
-# A123456780 is a sample number with a correct check digit, not a real person's
 VALID = "A123456780"
 
 
