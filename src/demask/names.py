@@ -1,8 +1,7 @@
 import re
 
 from demask.finding import Finding
-from demask.organisation import is_organisation_address
-
+from demask.organisation import ORGANISATION, is_organisation_address
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
 
 NAME_AFTER_SALUTATION = re.compile(
@@ -30,6 +29,25 @@ def find_names(text: str) -> list[Finding]:
             continue
         end = m.end(2) if second and second not in NOT_NAMES else m.end(1) # keep the second word only if it looks like a surname, not like "Sie" or "Ihre"
         findings.append(Finding("NAME", m.start(1), end, text[m.start(1):end]))
+    return findings
+
+
+# a signature: "i. A." (im Auftrag) or "i. V." (in Vertretung) before a name
+SIGNED_FOR = re.compile(rf"\bi\.\s?[AV]\.\s({CAP}(?:-{CAP})?(?: {CAP}(?:-{CAP})?){{1,2}})")
+# common closings; the line after them is often the signer's name
+CLOSING = re.compile(r"^(?:Mit freundlichen Grüßen|Freundliche Grüße|Mit besten Grüßen|Viele Grüße)[ \t]*\n", re.MULTILINE)
+
+
+def find_signatures(text: str) -> list[Finding]:
+    findings = [Finding("NAME", m.start(1), m.end(1), m.group(1)) for m in SIGNED_FOR.finditer(text)]
+    for m in CLOSING.finditer(text):
+        line_end = text.find("\n", m.end())
+        if line_end == -1:
+            line_end = len(text)
+        line = text[m.end():line_end]
+        # a company name under the closing is not a person
+        if NAME_LINE.fullmatch(line) and not ORGANISATION.search(line):
+            findings.append(Finding("NAME", m.end(), line_end, line))
     return findings
 
 

@@ -68,3 +68,15 @@ def test_double_first_name_in_address_block():
 def test_company_name_above_company_street_is_not_a_name():
     block = "Beispiel Krankenkasse\nKassenplatz 1\n90402 Nürnberg"
     assert texts(block, "NAME") == []
+
+
+def test_name_after_i_a():
+    assert texts("Mit freundlichen Grüßen\ni. A. Hakan Ernst\nIhre Beispiel Krankenkasse", "NAME") == ["Hakan Ernst"]
+
+
+def test_name_line_under_closing():
+    assert texts("Mit freundlichen Grüßen\nLena Hoffmann\nIhr Team", "NAME") == ["Lena Hoffmann"]
+
+
+def test_company_under_closing_is_not_a_name():
+    assert texts("Freundliche Grüße\nBeispiel Krankenkasse", "NAME") == []
