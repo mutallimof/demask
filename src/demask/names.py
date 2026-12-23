@@ -13,11 +13,13 @@ NOT_NAMES = {"Sie", "Ihre", "Ihr", "Ihnen", "Wir", "Uns", "Bitte", "Vielen", "Da
 
 
 # street + house number: a word ending in a German street word, then a number such as 12 or 12a
+# the name may be several words joined by hyphens (Konrad-Adenauer-Straße)
+# the house number may be a range or have a slash (12-14, 5/4)
 STREET = re.compile(
-    rf"\b{CAP}?(?:straße|strasse|str\.|weg|gasse|platz|allee|ring|damm)\s\d{{1,4}}[a-z]?\b",
+    rf"\b(?:{CAP}-)*(?:{CAP})?(?:straße|strasse|str\.|weg|gasse|platz|allee|ring|damm)"
+    rf"\s\d{{1,4}}[a-z]?(?:\s?[-/]\s?\d{{1,4}}[a-z]?)?\b",
     re.IGNORECASE,
 )
-
 
 def find_names(text: str) -> list[Finding]:
     findings = []

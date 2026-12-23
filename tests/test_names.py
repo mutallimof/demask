@@ -36,3 +36,15 @@ def test_short_form_str():
 def test_two_word_street_is_missed_known_limit():
     # "Am Hof 3" has no street word; this test documents a known gap
     assert texts("Am Hof 3", "STREET") == []
+
+
+def test_hyphenated_street_name():
+    assert texts("Konrad-Adenauer-Straße 3", "STREET") == ["Konrad-Adenauer-Straße 3"]
+
+
+def test_house_number_range():
+    assert texts("Drubinstraße 47-26", "STREET") == ["Drubinstraße 47-26"]
+
+
+def test_house_number_with_slash():
+    assert texts("Oswin-Geisler-Allee 5/4", "STREET") == ["Oswin-Geisler-Allee 5/4"]
