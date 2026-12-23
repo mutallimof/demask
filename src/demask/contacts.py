@@ -1,6 +1,7 @@
 import re
 
 from demask.finding import Finding
+from demask.organisation import is_organisation_address
 
 # German phone numbers: +49 or 0, then area code and number, with spaces, / or - between parts
 PHONE = re.compile(r"(?<!\w)(?:\+49\s?(?:\(0\)\s?)?|0)\d{2,5}[\s/-]?\d{3,8}(?:[\s-]\d{1,5})?(?!\w)")
@@ -19,29 +20,14 @@ NOT_CITIES = {"Euro", "Stück", "Kilometer", "Punkte"} # words after 5 digits th
 
 
 def find_phones(text: str) -> list[Finding]:
-    return [Finding("PHONE", m.start(), m.end(), m.group()) for m in PHONE.finditer(text)]
-
+    return [
+        Finding("PHONE", m.start(), m.end(), m.group())
+        for m in PHONE.finditer(text)
+        if not is_organisation_address(text, m.start())
+    ]
 
 def find_emails(text: str) -> list[Finding]:
     return [Finding("EMAIL", m.start(), m.end(), m.group()) for m in EMAIL.finditer(text)]
-
-
-# signs that an address belongs to an organisation, not a private person
-# (the GDPR protects data about people; a company's address is not personal data)
-ORGANISATION = re.compile(
-    r"postfach|\b(?:gmbh|ag|e\.\s?v\.)\b|(?:kasse|versicherung|amt|behörde|bank)\b",
-    re.IGNORECASE,
-)
-
-
-def is_organisation_address(text: str, position: int) -> bool:
-    # look at the line of the finding and the line above it
-    line_start = text.rfind("\n", 0, position) + 1
-    previous_start = text.rfind("\n", 0, max(line_start - 1, 0)) + 1
-    line_end = text.find("\n", position)
-    if line_end == -1:
-        line_end = len(text)
-    return bool(ORGANISATION.search(text[previous_start:line_end]))
 
 
 def find_postcodes(text: str) -> list[Finding]:

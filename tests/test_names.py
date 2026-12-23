@@ -48,3 +48,8 @@ def test_house_number_range():
 
 def test_house_number_with_slash():
     assert texts("Oswin-Geisler-Allee 5/4", "STREET") == ["Oswin-Geisler-Allee 5/4"]
+
+
+def test_company_street_in_one_line_header_is_not_masked():
+    header = "Musterversicherung AG · Versicherungsallee 5 · 80331 München"
+    assert texts(header, "STREET") == []

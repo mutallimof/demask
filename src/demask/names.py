@@ -1,6 +1,7 @@
 import re
 
 from demask.finding import Finding
+from demask.organisation import is_organisation_address
 
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
 
@@ -33,4 +34,8 @@ def find_names(text: str) -> list[Finding]:
 
 
 def find_streets(text: str) -> list[Finding]:
-    return [Finding("STREET", m.start(), m.end(), m.group()) for m in STREET.finditer(text)]
+    return [
+        Finding("STREET", m.start(), m.end(), m.group())
+        for m in STREET.finditer(text)
+        if not is_organisation_address(text, m.start())
+    ]

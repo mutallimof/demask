@@ -57,3 +57,11 @@ def test_address_under_company_name_is_not_masked():
 def test_private_address_is_still_masked():
     letter = "Beispiel Krankenkasse\nPostfach 10 20 30, 90000 Musterstadt\n\nAnna Becker\nMusterweg 1\n97070 Würzburg"
     assert [f.text for f in find(letter) if f.kind == "POSTCODE_CITY"] == ["97070 Würzburg"]
+
+def test_company_phone_in_footer_is_not_masked():
+    footer = "Beispiel Krankenkasse | Kassenplatz 1 | 90402 Nürnberg | Telefon 0911 1234560"
+    assert kinds(footer) == []
+
+
+def test_private_phone_is_still_masked():
+    assert kinds("Anna Becker\nTelefon 0931 1234567") == ["PHONE"]
