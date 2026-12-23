@@ -26,3 +26,8 @@ def test_masking_twice_changes_nothing():
     text = "Herr Schneider, Steuer-ID 86095742719, Musterstraße 12, 97070 Würzburg"
     once = mask(text)
     assert mask(once) == once
+
+
+def test_keep_leaves_named_text_visible():
+    text = "Herr Schneider, IBAN DE89370400440532013000"
+    assert mask(text, keep=("Schneider",)) == "Herr Schneider, IBAN [IBAN]"

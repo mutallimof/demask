@@ -39,3 +39,21 @@ def test_spaced_iban_is_not_also_a_phone():
 
 def test_spaced_steuer_id_is_not_also_a_phone():
     assert kinds("Steuer-ID 86 095 742 719") == ["STEUER_ID"]
+
+
+def test_two_word_town():
+    found = {f.kind: f.text for f in find("Musterweg 1, 87513 Bad Liebenwerda")}
+    assert found["POSTCODE_CITY"] == "87513 Bad Liebenwerda"
+
+
+def test_postbox_address_is_not_masked():
+    assert kinds("Postfach 10 20 30, 90000 Musterstadt") == []
+
+
+def test_address_under_company_name_is_not_masked():
+    assert kinds("Musterversicherung AG\n90000 Musterstadt") == []
+
+
+def test_private_address_is_still_masked():
+    letter = "Beispiel Krankenkasse\nPostfach 10 20 30, 90000 Musterstadt\n\nAnna Becker\nMusterweg 1\n97070 Würzburg"
+    assert [f.text for f in find(letter) if f.kind == "POSTCODE_CITY"] == ["97070 Würzburg"]

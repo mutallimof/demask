@@ -27,9 +27,12 @@ def find(text: str) -> list[Finding]:
     return sorted(remove_overlaps(findings), key=lambda f: f.start)
 
 
-def mask(text: str) -> str:
+def mask(text: str, keep: tuple[str, ...] = ()) -> str:
     result = text
     # replace from the end of the text backwards, so the positions of earlier findings stay correct
     for f in reversed(find(text)):
+        # the caller can name text that must stay visible
+        if f.text in keep:
+            continue
         result = result[:f.start] + "[" + f.kind + "]" + result[f.end:]
     return result
