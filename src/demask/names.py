@@ -39,3 +39,23 @@ def find_streets(text: str) -> list[Finding]:
         for m in STREET.finditer(text)
         if not is_organisation_address(text, m.start())
     ]
+
+# a line that looks like a full name: 2 or 3 capitalised words, double names allowed
+NAME_LINE = re.compile(rf"(?:{CAP}(?:-{CAP})?)(?: {CAP}(?:-{CAP})?){{1,2}}")
+
+
+def find_address_block_names(text: str) -> list[Finding]:
+    # in a German address block the name stands on the line directly above the street
+    findings = []
+    for m in STREET.finditer(text):
+        if is_organisation_address(text, m.start()):
+            continue
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        previous_end = line_start - 1
+        if previous_end <= 0:
+            continue
+        previous_start = text.rfind("\n", 0, previous_end) + 1
+        line = text[previous_start:previous_end]
+        if NAME_LINE.fullmatch(line):
+            findings.append(Finding("NAME", previous_start, previous_end, line))
+    return findings

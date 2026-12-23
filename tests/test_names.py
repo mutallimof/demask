@@ -53,3 +53,18 @@ def test_house_number_with_slash():
 def test_company_street_in_one_line_header_is_not_masked():
     header = "Musterversicherung AG · Versicherungsallee 5 · 80331 München"
     assert texts(header, "STREET") == []
+
+
+def test_name_above_street_in_address_block():
+    block = "Anna Becker\nMusterweg 1\n97070 Würzburg"
+    assert texts(block, "NAME") == ["Anna Becker"]
+
+
+def test_double_first_name_in_address_block():
+    block = "Hans-Peter Schulz\nHauptstraße 3"
+    assert texts(block, "NAME") == ["Hans-Peter Schulz"]
+
+
+def test_company_name_above_company_street_is_not_a_name():
+    block = "Beispiel Krankenkasse\nKassenplatz 1\n90402 Nürnberg"
+    assert texts(block, "NAME") == []

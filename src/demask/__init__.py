@@ -5,11 +5,12 @@ from demask.kvnr import find_kvnrs, is_valid_kvnr
 from demask.rvnr import find_rvnrs, is_valid_rvnr
 from demask.steuer_id import find_steuer_ids, is_valid_steuer_id
 from demask.names import find_names, find_streets
+from demask.names import find_address_block_names, find_names, find_streets
 
 # the finders with a check digit come first: when two findings overlap, these win
 FINDERS = [
     find_ibans, find_steuer_ids, find_kvnrs, find_rvnrs,
-    find_emails, find_postcodes, find_streets, find_names, find_phones,
+    find_emails, find_postcodes, find_streets, find_address_block_names, find_names, find_phones,
 ]
 
 def remove_overlaps(findings: list[Finding]) -> list[Finding]:
