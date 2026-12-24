@@ -33,6 +33,18 @@ find("IBAN: DE89370400440532013000")
 mask("Herr Schneider, IBAN DE89370400440532013000", keep=("Schneider",))
 # 'Herr Schneider, IBAN [IBAN]'
 ```
+Names inside sentences need the optional spaCy model:
+
+```
+pip install spacy
+python -m spacy download de_core_news_md
+```
+
+```python
+mask("Ihre Tochter Anna Becker ist mitversichert.", use_ner=True)
+# 'Ihre Tochter [NAME] ist mitversichert.'
+```
+
 
 ## What it finds
 
@@ -64,7 +76,7 @@ STEUER_ID, RVNR, PHONE and EMAIL are covered by unit tests only.
 
 ## Limits
 
-- Names inside sentences are missed: "Ihr Sohn Max Becker ist mitversichert".
+- Names inside sentences are missed without use_ner=True.
 - Streets without a street word are missed: "Am Hof 3".
 - Only German IBANs, in capitals and on one line.
 - City names in capitals are missed: "97070 WÜRZBURG".
