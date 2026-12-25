@@ -50,7 +50,7 @@ mask("Ihre Tochter Anna Becker ist mitversichert.", use_ner=True)
 
 | Kind | Method |
 |---|---|
-| IBAN (German) | pattern + mod-97 check (ISO 13616) |
+| IBAN (German) | pattern + mod-97 check (ISO 13616); misread ones by length and number of digits |
 | STEUER_ID | pattern + check digit (ISO 7064 MOD 11,10) |
 | KVNR, health insurance number | pattern + check digit (§ 290 SGB V) |
 | RVNR, pension insurance number | pattern + check digit (§ 147 SGB VI) |

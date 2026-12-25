@@ -1,6 +1,6 @@
 from demask.contacts import find_emails, find_phones, find_postcodes
 from demask.finding import Finding
-from demask.iban import find_ibans, is_valid_iban
+from demask.iban import find_ibans, find_misread_ibans, is_valid_iban
 from demask.kvnr import find_kvnrs, is_valid_kvnr
 from demask.rvnr import find_rvnrs, is_valid_rvnr
 from demask.steuer_id import find_steuer_ids, is_valid_steuer_id
@@ -9,7 +9,7 @@ from demask.ner import find_names_ner
 
 # the finders with a check digit come first: when two findings overlap, these win
 FINDERS = [
-    find_ibans, find_steuer_ids, find_kvnrs, find_rvnrs,
+    find_ibans, find_steuer_ids, find_kvnrs, find_rvnrs, find_misread_ibans,
     find_emails, find_postcodes, find_streets, find_address_block_names, find_names, find_signatures, find_phones,
 ]
 
