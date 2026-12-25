@@ -82,8 +82,9 @@ def test_company_under_closing_is_not_a_name():
     assert texts("Freundliche Grüße\nBeispiel Krankenkasse", "NAME") == []
 
 
-def test_name_after_herr():
+def test_surname_with_von():
     assert texts("Herr von Berg,", "NAME") == ["von Berg"]
 
-def test_name_after_frau():
+
+def test_surname_with_van_der():
     assert texts("Frau van der Dussen,", "NAME") == ["van der Dussen"]

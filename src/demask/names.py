@@ -3,7 +3,7 @@ import re
 from demask.finding import Finding
 from demask.organisation import ORGANISATION, is_organisation_address
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
-PREFIX = r"(?:(?:von|de|der|den|zu|)\s)*"
+PREFIX = r"(?:(?:van|von|de|der|den|zu)\s)*"
 # a name after a German salutation: Herr / Herrn / Frau, optionally Dr. or Prof. Dr.
 NAME_AFTER_SALUTATION = re.compile(
     rf"\b(?:Herrn?|Frau)\s(?:Prof\.\s)?(?:Dr\.\s)?({PREFIX}{CAP}(?:-{CAP})?)(?:\s({PREFIX}{CAP}(?:-{CAP})?))?"
