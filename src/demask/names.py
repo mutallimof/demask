@@ -1,6 +1,7 @@
 import re
 
 from demask.finding import Finding
+from demask.lines import line_above, line_below
 from demask.organisation import ORGANISATION, is_organisation_address
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
 PREFIX = r"(?:(?:van|von|de|der|den|zu)\s)*"
@@ -34,20 +35,18 @@ def find_names(text: str) -> list[Finding]:
 
 # a signature: "i. A." (im Auftrag) or "i. V." (in Vertretung) before a name
 SIGNED_FOR = re.compile(rf"\bi\.\s?[AV]\.\s({CAP}(?:-{CAP})?(?: {CAP}(?:-{CAP})?){{1,2}})")
-# common closings; the line after them is often the signer's name
+# common closings; the next line is often the signer's name
 CLOSING = re.compile(r"^(?:Mit freundlichen Grüßen|Freundliche Grüße|Mit besten Grüßen|Viele Grüße)[ \t]*\n", re.MULTILINE)
 
 
 def find_signatures(text: str) -> list[Finding]:
     findings = [Finding("NAME", m.start(1), m.end(1), m.group(1)) for m in SIGNED_FOR.finditer(text)]
     for m in CLOSING.finditer(text):
-        line_end = text.find("\n", m.end())
-        if line_end == -1:
-            line_end = len(text)
-        line = text[m.end():line_end]
+        start, end = line_below(text, m.end())
+        line = text[start:end]
         # a company name under the closing is not a person
         if NAME_LINE.fullmatch(line) and not ORGANISATION.search(line):
-            findings.append(Finding("NAME", m.end(), line_end, line))
+            findings.append(Finding("NAME", start, end, line))
     return findings
 
 
@@ -63,17 +62,13 @@ NAME_LINE = re.compile(rf"(?:{CAP}(?:-{CAP})?)(?: {CAP}(?:-{CAP})?){{1,2}}")
 
 
 def find_address_block_names(text: str) -> list[Finding]:
-    # in a German address block the name stands on the line directly above the street
+    # in a German address block the name stands on the line above the street
     findings = []
     for m in STREET.finditer(text):
         if is_organisation_address(text, m.start()):
             continue
-        line_start = text.rfind("\n", 0, m.start()) + 1
-        previous_end = line_start - 1
-        if previous_end <= 0:
-            continue
-        previous_start = text.rfind("\n", 0, previous_end) + 1
-        line = text[previous_start:previous_end]
+        start, end = line_above(text, m.start())
+        line = text[start:end]
         if NAME_LINE.fullmatch(line):
-            findings.append(Finding("NAME", previous_start, previous_end, line))
+            findings.append(Finding("NAME", start, end, line))
     return findings

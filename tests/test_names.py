@@ -88,3 +88,23 @@ def test_surname_with_von():
 
 def test_surname_with_van_der():
     assert texts("Frau van der Dussen,", "NAME") == ["van der Dussen"]
+
+
+def test_empty_line_between_name_and_street():
+    # OCR often adds an empty line
+    assert texts("Dariusz Lindner\n\nNaserallee 97", "NAME") == ["Dariusz Lindner"]
+
+
+def test_empty_lines_between_closing_and_name():
+    # the gap for the handwritten signature
+    assert texts("Mit freundlichen Grüßen\n\n\nLena Hoffmann\nIhr Team", "NAME") == ["Lena Hoffmann"]
+
+
+def test_company_above_empty_line_is_not_a_name():
+    block = "Beispiel Krankenkasse\n\nKassenplatz 1\n90402 Nürnberg"
+    assert texts(block, "NAME") == []
+    assert texts(block, "STREET") == []
+
+
+def test_street_without_a_line_above():
+    assert texts("\n\nHauptstraße 3", "NAME") == []
