@@ -1,3 +1,5 @@
+import pytest
+
 from demask import find, is_valid_kvnr
 
 VALID = "A123456780"
@@ -24,3 +26,14 @@ def test_finds_kvnr_in_letter():
 
 def test_ignores_kvnr_glued_to_other_text():
     assert find("XA123456780") == []
+
+
+@pytest.mark.parametrize("number", ["1123456787", "2123456783", "3123456789", "0123456780"])
+def test_finds_kvnr_with_misread_letter(number):
+    # OCR read I, Z, J or O as a digit
+    [f] = find("Versichertennummer: " + number)
+    assert f.kind == "KVNR"
+
+
+def test_ignores_ten_digits_with_wrong_check_digit():
+    assert find("Kundennummer: 1123456788") == []

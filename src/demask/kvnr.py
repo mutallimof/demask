@@ -8,6 +8,10 @@ ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # format: 1 capital letter + 8 digits + 1 check digit!
 KVNR = re.compile(r"\b[A-Z]\d{9}\b")
 
+# OCR reads some capital letters as digits: "I192541224" becomes "1192541224"
+OCR_LETTERS = {"0": "O", "1": "I", "2": "Z", "3": "J"}
+KVNR_MISREAD = re.compile(r"\b[0-3]\d{9}\b")
+
 
 def is_valid_kvnr(number: str) -> bool:
     if not KVNR.fullmatch(number):
@@ -30,5 +34,10 @@ def find_kvnrs(text: str) -> list[Finding]:
     findings = []
     for m in KVNR.finditer(text):
         if is_valid_kvnr(m.group()):
+            findings.append(Finding(kind="KVNR", start=m.start(), end=m.end(), text=m.group()))
+    for m in KVNR_MISREAD.finditer(text):
+        # put the letter back; the check digit tells us if the guess is right
+        number = OCR_LETTERS[m.group()[0]] + m.group()[1:]
+        if is_valid_kvnr(number):
             findings.append(Finding(kind="KVNR", start=m.start(), end=m.end(), text=m.group()))
     return findings

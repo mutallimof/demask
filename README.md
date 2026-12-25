@@ -78,7 +78,8 @@ STEUER_ID, RVNR, PHONE and EMAIL are covered by unit tests only.
 
 - Names inside sentences are missed without use_ner=True.
 - Streets without a street word are missed: "Am Hof 3".
-- Only German IBANs, in capitals and on one line.
+- Only German IBANs, in capitals.
+- OCR text: a KVNR is found if its letter was read as 0, 1, 2 or 3, but not after other reading errors. In return, about 1 in 10 ten-digit numbers starting with 0–3 is masked by mistake.
 - City names in capitals are missed: "97070 WÜRZBURG".
 - A company word on the same line or the line above can leave a private address visible.
 

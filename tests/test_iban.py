@@ -1,4 +1,4 @@
-from demask import find, is_valid_iban
+from demask import find, is_valid_iban, mask
 
 VALID = "DE89370400440532013000"
 VALID_SPACED = "DE89 3704 0044 0532 0130 00"
@@ -30,3 +30,8 @@ def test_ignores_iban_with_wrong_check_digits():
 
 def test_ignores_number_that_only_looks_similar():
     assert find("Kundennummer DE12 3456") == []
+
+
+def test_finds_iban_across_two_lines():
+    text = "IBAN: DE89 3704 0044\n0532 0130 00"
+    assert mask(text) == "IBAN: [IBAN]"
