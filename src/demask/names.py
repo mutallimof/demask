@@ -3,10 +3,10 @@ import re
 from demask.finding import Finding
 from demask.organisation import ORGANISATION, is_organisation_address
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
-
+PREFIX = r"(?:(?:von|de|der|den|zu|)\s)*"
+# a name after a German salutation: Herr / Herrn / Frau, optionally Dr. or Prof. Dr.
 NAME_AFTER_SALUTATION = re.compile(
-    rf"\b(?:Herrn?|Frau)\s(?:Prof\.\s)?(?:Dr\.\s)?({CAP}(?:-{CAP})?)(?:\s({CAP}(?:-{CAP})?))?" # a name after a German salutation: Herr / Herrn / Frau, optionally Dr. or Prof. Dr.
-
+    rf"\b(?:Herrn?|Frau)\s(?:Prof\.\s)?(?:Dr\.\s)?({PREFIX}{CAP}(?:-{CAP})?)(?:\s({PREFIX}{CAP}(?:-{CAP})?))?"
 )
 # capitalised words that often follow a name in a letter but are not names (German nouns and Sie/Ihr are capitalised)
 NOT_NAMES = {"Sie", "Ihre", "Ihr", "Ihnen", "Wir", "Uns", "Bitte", "Vielen", "Dank", "Mit", "Und", "Ihren", "Ihrem"}# capitalised words that often follow a name in a letter but are not names (German nouns and Sie/Ihr are capitalised)
