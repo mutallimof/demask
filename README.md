@@ -55,7 +55,8 @@ mask("Ihre Tochter Anna Becker ist mitversichert.", use_ner=True)
 | STEUER_ID | pattern + check digit (ISO 7064 MOD 11,10) |
 | KVNR, health insurance number | pattern + check digit (§ 290 SGB V) |
 | RVNR, pension insurance number | pattern + check digit (§ 147 SGB VI) |
-| NAME | after Herr/Frau, above a street, in a signature |
+| NAME | after Herr/Frau, above a street, in a signature, after a label such as Name: or Vorname: |
+| BIRTH_DATE | date after a word such as Geburtsdatum or geb. |
 | STREET, POSTCODE_CITY, PHONE, EMAIL | pattern |
 
 Addresses and phone numbers of organisations stay visible, because the GDPR protects data about people.
@@ -86,7 +87,7 @@ The first table is the fairer one. The numbers with a check digit hold on new le
 
 The author of the rules also wrote the new letters, and real mail is not tested yet. Presidio also marks company addresses, which are not labelled here; this lowers its address precision.
 
-STEUER_ID, RVNR, PHONE and EMAIL are covered by unit tests only.
+STEUER_ID, RVNR, BIRTH_DATE, PHONE and EMAIL are covered by unit tests only.
 
 ## Limits
 

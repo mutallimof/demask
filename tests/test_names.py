@@ -1,3 +1,4 @@
+import pytest
 from demask import find
 
 
@@ -108,3 +109,21 @@ def test_company_above_empty_line_is_not_a_name():
 
 def test_street_without_a_line_above():
     assert texts("\n\nHauptstraße 3", "NAME") == []
+
+
+@pytest.mark.parametrize("line", ["Name: Becker", "Vorname:   Anna", "Name: BECKER", "Familienname: von Berg"])
+def test_name_after_a_label(line):
+    assert len(texts(line, "NAME")) == 1
+
+
+def test_two_labels_in_a_form():
+    assert texts("Name: Becker\nVorname: Anna-Lena", "NAME") == ["Becker", "Anna-Lena"]
+
+
+def test_label_without_a_name():
+    # an empty field: the next label is not a name
+    assert texts("Geburtsname:\nGeburtsdatum: 01.02.1990", "NAME") == []
+
+
+def test_company_after_a_label_is_not_a_name():
+    assert texts("Name: Beispiel Krankenkasse", "NAME") == []

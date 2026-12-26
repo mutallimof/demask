@@ -72,3 +72,19 @@ def find_address_block_names(text: str) -> list[Finding]:
         if NAME_LINE.fullmatch(line):
             findings.append(Finding("NAME", start, end, line))
     return findings
+
+
+# forms write a label in front of the name: "Name: Becker", "Vorname: Anna"; often in capitals: "Name: BECKER"
+WORD = r"(?:[A-ZÄÖÜ][a-zäöüß]+|[A-ZÄÖÜ]{2,})"
+LABELLED_NAME = re.compile(
+    rf"\b(?:Name|Vorname|Nachname|Familienname|Geburtsname):[ \t]*({PREFIX}{WORD}(?:[ -]{WORD}){{0,2}})[ \t]*$",
+    re.MULTILINE,
+)
+
+
+def find_labelled_names(text: str) -> list[Finding]:
+    return [
+        Finding("NAME", m.start(1), m.end(1), m.group(1))
+        for m in LABELLED_NAME.finditer(text)
+        if not ORGANISATION.search(m.group(1))
+    ]
