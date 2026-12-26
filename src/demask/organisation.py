@@ -4,8 +4,9 @@ from demask.lines import line_above
 
 # signs that an address belongs to an organisation, not a private person
 # (the GDPR protects data about people; a company's address is not personal data)
+# "stadt" only as a separate word: "Stadt Ochsenfurt" is an office, "97616 Neustadt" is a normal address
 ORGANISATION = re.compile(
-    r"postfach|\b(?:gmbh|ag|e\.\s?v\.)\b|(?:kasse|versicherung|amt|behörde|bank)\b",
+    r"postfach|\b(?:gmbh|ag|e\.\s?v\.|stadt)\b|(?:kasse|versicherung|amt|behörde|bank)\b",
     re.IGNORECASE,
 )
 

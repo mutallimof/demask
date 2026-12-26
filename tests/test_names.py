@@ -146,3 +146,26 @@ def test_name_under_a_salutation_line():
 def test_info_box_stays_visible():
     line = f"Frau\nAnna Becker{INFO_BOX}Ihre Beispiel Krankenkasse"
     assert mask(line) == f"Frau\n[NAME]{INFO_BOX}Ihre Beispiel Krankenkasse"
+
+
+def test_name_from_the_greeting_is_hidden_everywhere():
+    text = "Sehr geehrte Frau Becker,\nVerwendungszweck: 4711 Anna Becker\nKonto von BECKER"
+    assert mask(text) == "Sehr geehrte Frau [NAME],\nVerwendungszweck: 4711 Anna [NAME]\nKonto von [NAME]"
+
+
+@pytest.mark.parametrize(
+    "surname, sentence",
+    [
+        ("Bank", "Ihre Bank hat uns informiert."),
+        ("Mai", "Bitte zahlen Sie bis zum 15. Mai 2026."),
+        ("Klein", "Der Betrag ist klein."),
+    ],
+)
+def test_surname_that_is_also_a_normal_word(surname, sentence):
+    assert mask(f"Sehr geehrter Herr {surname},\n{sentence}") == f"Sehr geehrter Herr [NAME],\n{sentence}"
+
+
+def test_city_office_is_not_a_name():
+    assert texts("Stadt Musterhausen\nHauptstraße 1", "NAME") == []
+    # but a private address in a town called Neustadt is still hidden
+    assert texts("Anna Becker\nHauptstraße 1\n97616 Neustadt", "STREET") == ["Hauptstraße 1"]

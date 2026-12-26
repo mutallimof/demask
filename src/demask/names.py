@@ -102,3 +102,23 @@ def find_labelled_names(text: str) -> list[Finding]:
         for m in LABELLED_NAME.finditer(text)
         if not ORGANISATION.search(m.group(1))
     ]
+
+
+# a greeting ends with a comma: "Sehr geehrte Frau Becker,"; so we know that only the name stands before it
+GREETING_NAME = re.compile(rf"\b(?:Herrn?|Frau)\s(?:Prof\. )?(?:Dr\. )?({PREFIX}{CAP}(?:-{CAP})?(?: {PREFIX}{CAP}(?:-{CAP})?)?),")
+# surnames that are also months: "Herr Mai" must not hide the deadline "15. Mai 2026"
+MONTHS = {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"}
+
+
+def find_known_names(text: str) -> list[Finding]:
+    # 1. learn the names of this letter, only from places where they are certain
+    certain = [m.group(1) for m in GREETING_NAME.finditer(text)]
+    certain += [f.text for f in find_labelled_names(text) + find_names_under_salutation(text)]
+    names = {word for name in certain for word in name.split() if len(word) > 2 and word[0].isupper()}
+    names = {n for n in names if n.capitalize() not in MONTHS and not ORGANISATION.search(n)}
+    # 2. find them everywhere, also in capitals, but not in small letters: "Herr Klein" is not "klein"
+    findings = []
+    for name in sorted(names):
+        for m in re.finditer(rf"\b(?:{re.escape(name)}|{re.escape(name.upper())})\b", text):
+            findings.append(Finding("NAME", m.start(), m.end(), m.group()))
+    return findings

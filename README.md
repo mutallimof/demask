@@ -55,7 +55,7 @@ mask("Ihre Tochter Anna Becker ist mitversichert.", use_ner=True)
 | STEUER_ID | pattern + check digit (ISO 7064 MOD 11,10) |
 | KVNR, health insurance number | pattern + check digit (§ 290 SGB V) |
 | RVNR, pension insurance number | pattern + check digit (§ 147 SGB VI) |
-| NAME | after Herr/Frau, above a street, in a signature, after a label such as Name: or Vorname: |
+| NAME | after Herr/Frau, above a street, in a signature, after a label such as Name: or Vorname:; a name from the greeting is then hidden in the whole text |
 | BIRTH_DATE | date after a word such as Geburtsdatum or geb. |
 | STREET, POSTCODE_CITY, PHONE, EMAIL | pattern |
 
