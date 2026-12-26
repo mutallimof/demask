@@ -33,7 +33,8 @@ find("IBAN: DE89370400440532013000")
 mask("Herr Schneider, IBAN DE89370400440532013000", keep=("Schneider",))
 # 'Herr Schneider, IBAN [IBAN]'
 ```
-Names inside sentences need the optional spaCy model:
+
+For letters, switch on the optional spaCy model. The rules find names only in known positions, spaCy also finds them inside sentences:
 
 ```
 pip install spacy
@@ -61,22 +62,36 @@ Addresses and phone numbers of organisations stay visible, because the GDPR prot
 
 ## Results
 
-Measured on 100 synthetic German letters (7 types, 3 layouts). Recall / precision, counted in characters.
+Recall / precision, counted in characters, on synthetic German letters.
 
-| Kind | demask | Presidio 2.2.366 | Presidio + German recognizers |
+**50 new letters**, with sentences, layouts and senders that the rules had not seen:
+
+| Kind | demask | demask + NER | Presidio 2.2.366 + German recognizers |
 |---|---:|---:|---:|
 | IBAN | 100% / 100% | 100% / 100% | 100% / 100% |
-| KVNR | 100% / 100% | 0% / – | 100% / 100% |
-| NAME | 99% / 100% | 82% / 80% | 82% / 80% |
-| Address | 99% / 100% | 36% / 39% | 50% / 41% |
+| KVNR | 100% / 100% | 100% / 100% | 100% / 100% |
+| NAME | 42% / 91% | 87% / 80% | 79% / 76% |
+| Address | >99% / 75% | >99% / 75% | 58% / 40% |
 
-The rules were written on these letters, and Presidio had not seen them. The table shows fit to this dataset, not performance on real mail. Presidio also marks company addresses, which are not labelled here; this lowers its address precision.
+**100 development letters**, on which the rules were written:
+
+| Kind | demask | demask + NER | Presidio 2.2.366 + German recognizers |
+|---|---:|---:|---:|
+| IBAN | 100% / 100% | 100% / 100% | 100% / 100% |
+| KVNR | 100% / 100% | 100% / 100% | 100% / 100% |
+| NAME | 94% / 100% | >99% / 98% | 83% / 79% |
+| Address | 99% / 100% | 99% / 100% | 50% / 41% |
+
+The first table is the fairer one. The numbers with a check digit hold on new letters. The name rules do not: they depend on the layout, so use them together with NER.
+
+The author of the rules also wrote the new letters, and real mail is not tested yet. Presidio also marks company addresses, which are not labelled here; this lowers its address precision.
 
 STEUER_ID, RVNR, PHONE and EMAIL are covered by unit tests only.
 
 ## Limits
 
-- Names inside sentences are missed without use_ner=True.
+- Without `use_ner=True`, names inside sentences and in unusual layouts are missed.
+- Addresses of organisations are masked too if their name has no typical word such as Kasse, Versicherung or GmbH.
 - Streets without a street word are missed: "Am Hof 3".
 - Only German IBANs, in capitals.
 - OCR text: a KVNR is found if its letter was read as 0, 1, 2 or 3, but not after other reading errors. In return, about 1 in 10 ten-digit numbers starting with 0–3 is masked by mistake.
