@@ -1,5 +1,5 @@
 import pytest
-from demask import find
+from demask import find, mask
 
 
 def texts(text, kind):
@@ -127,3 +127,22 @@ def test_label_without_a_name():
 
 def test_company_after_a_label_is_not_a_name():
     assert texts("Name: Beispiel Krankenkasse", "NAME") == []
+
+
+INFO_BOX = " " * 30 # the wide gap between the address and the info box
+
+
+def test_address_next_to_an_info_box():
+    block = f"Anna Becker{INFO_BOX}Telefon 0931 123456\nMusterweg 1{INFO_BOX}Datum 01.03.2026\n97070 Würzburg"
+    assert texts(block, "NAME") == ["Anna Becker"]
+
+
+def test_name_under_a_salutation_line():
+    # "DG" (attic flat) stands between the name and the street
+    block = f"Herrn{INFO_BOX}Telefax 0931 123457\nMax Becker{INFO_BOX}Zimmer 12\nDG\nMusterweg 1"
+    assert texts(block, "NAME") == ["Max Becker"]
+
+
+def test_info_box_stays_visible():
+    line = f"Frau\nAnna Becker{INFO_BOX}Ihre Beispiel Krankenkasse"
+    assert mask(line) == f"Frau\n[NAME]{INFO_BOX}Ihre Beispiel Krankenkasse"

@@ -1,3 +1,5 @@
+import re
+
 # OCR and letters often leave empty lines, so "the line above" means the nearest line with text
 # both functions return the start and end position of that line, or (0, 0) if there is none
 
@@ -23,3 +25,9 @@ def line_below(text: str, position: int) -> tuple[int, int]:
             return start, end
         start = end + 1 # this line is empty: go one line down
     return 0, 0
+
+
+def left_column(line: str) -> str:
+    # letters often have the address on the left and an info box on the right;
+    # after OCR both stand on one line, with a wide gap between them
+    return re.split(r"\s{5,}", line)[0]

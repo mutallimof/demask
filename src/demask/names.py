@@ -1,7 +1,7 @@
 import re
 
 from demask.finding import Finding
-from demask.lines import line_above, line_below
+from demask.lines import left_column, line_above, line_below
 from demask.organisation import ORGANISATION, is_organisation_address
 CAP = r"[A-ZÄÖÜ][a-zäöüß]+"
 PREFIX = r"(?:(?:van|von|de|der|den|zu)\s)*"
@@ -68,16 +68,30 @@ def find_address_block_names(text: str) -> list[Finding]:
         if is_organisation_address(text, m.start()):
             continue
         start, end = line_above(text, m.start())
-        line = text[start:end]
-        if NAME_LINE.fullmatch(line):
-            findings.append(Finding("NAME", start, end, line))
+        name = left_column(text[start:end])
+        if NAME_LINE.fullmatch(name):
+            findings.append(Finding("NAME", start, start + len(name), name))
+    return findings
+
+
+# in many addresses "Herr", "Herrn" or "Frau" stands alone on a line, and the name on the next one
+SALUTATION_LINE = re.compile(r"^(?:Herrn?|Frau)(?=\s{5,}|\s*$).*\n", re.MULTILINE)
+
+
+def find_names_under_salutation(text: str) -> list[Finding]:
+    findings = []
+    for m in SALUTATION_LINE.finditer(text):
+        start, end = line_below(text, m.end())
+        name = left_column(text[start:end])
+        if NAME_LINE.fullmatch(name):
+            findings.append(Finding("NAME", start, start + len(name), name))
     return findings
 
 
 # forms write a label in front of the name: "Name: Becker", "Vorname: Anna"; often in capitals: "Name: BECKER"
 WORD = r"(?:[A-ZÄÖÜ][a-zäöüß]+|[A-ZÄÖÜ]{2,})"
 LABELLED_NAME = re.compile(
-    rf"\b(?:Name|Vorname|Nachname|Familienname|Geburtsname):[ \t]*({PREFIX}{WORD}(?:[ -]{WORD}){{0,2}})[ \t]*$",
+    rf"\b(?:Name|Vorname|Nachname|Familienname|Geburtsname):[ \t]*({PREFIX}{WORD}(?:[ -]{WORD}){{0,2}})(?=\s{{5,}}|[ \t]*$)",
     re.MULTILINE,
 )
 
