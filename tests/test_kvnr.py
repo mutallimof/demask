@@ -1,6 +1,6 @@
 import pytest
 
-from demask import find, is_valid_kvnr
+from demask import find, is_valid_kvnr, mask
 
 VALID = "A123456780"
 
@@ -37,3 +37,12 @@ def test_finds_kvnr_with_misread_letter(number):
 
 def test_ignores_ten_digits_with_wrong_check_digit():
     assert find("Kundennummer: 1123456788") == []
+
+
+def test_finds_kvnr_in_groups():
+    text = "Versicherten-Nr. A 123 456 780, Zeichen A 123 456 780-4122"
+    assert mask(text) == "Versicherten-Nr. [KVNR], Zeichen [KVNR]-4122"
+
+
+def test_ignores_groups_with_wrong_check_digit():
+    assert find("Artikel A 123 456 781") == []

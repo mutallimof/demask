@@ -6,16 +6,18 @@ ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # KVNR rules: § 290 SGB V and the GKV-Spitzenverband guidelines!
 # format: 1 capital letter + 8 digits + 1 check digit!
-KVNR = re.compile(r"\b[A-Z]\d{9}\b")
+# \s? = letters often write it in groups: "A 123 456 780"
+KVNR = re.compile(r"\b[A-Z]\s?\d{3}\s?\d{3}\s?\d{3}\b")
 
 # OCR reads some capital letters as digits: "I192541224" becomes "1192541224"
 OCR_LETTERS = {"0": "O", "1": "I", "2": "Z", "3": "J"}
-KVNR_MISREAD = re.compile(r"\b[0-3]\d{9}\b")
+KVNR_MISREAD = re.compile(r"\b[0-3]\s?\d{3}\s?\d{3}\s?\d{3}\b")
 
 
 def is_valid_kvnr(number: str) -> bool:
     if not KVNR.fullmatch(number):
         return False
+    number = "".join(number.split()) # removes the spaces
     letter_number = ALPHABET.index(number[0]) + 1 # the letter becomes a number: A = 1, B = 2, ... Z = 26
     digits = str(letter_number).zfill(2) + number[1:9] # always two digits: 1 -> "01", 26 -> "26"; then the 8 digits after the letter
     total = 0
